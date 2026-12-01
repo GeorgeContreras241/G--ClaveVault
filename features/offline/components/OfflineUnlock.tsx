@@ -6,7 +6,7 @@ import {
   confirmEmptyVault,
   validationError,
 } from '@/commons/constants/alerts';
-import { sileo } from 'sileo';
+import { toast } from '@/commons/lib/toast';
 import { useStoragePass } from '@/commons/storage/useStoragePass';
 import { Eye } from '@/commons/components/icons/Eye';
 import { EyeClose } from '@/commons/components/icons/EyeClose';
@@ -52,10 +52,10 @@ export const OfflineUnlock = ({ onSuccess }: OfflineUnlockProps) => {
     if (!validation.success) {
       const message = validation.error ?? 'La contraseña es demasiado débil';
       setPasswordError(message);
-      sileo.error(validationError(message));
+      toast.error(validationError(message));
       return;
     }
-    sileo.warning(
+    toast.warning(
       confirmEmptyVault(async () => {
         setIsLoading(true);
         try {
@@ -65,9 +65,9 @@ export const OfflineUnlock = ({ onSuccess }: OfflineUnlockProps) => {
           setDerivedKey(drcKeyResult);
           setDataPasswordInit([]);
           onSuccess();
-          sileo.clear();
+          toast.clear();
         } catch {
-          sileo.error(alerts.localVaultError);
+          toast.error(alerts.localVaultError);
         } finally {
           setIsLoading(false);
         }
@@ -80,9 +80,9 @@ export const OfflineUnlock = ({ onSuccess }: OfflineUnlockProps) => {
 
     if (importResult.state === false) {
       if (importResult.message) {
-        sileo.error(importResult.message);
+        toast.error(importResult.message);
       } else {
-        sileo.error(alerts.genericError);
+        toast.error(alerts.genericError);
       }
       return false;
     }
@@ -102,7 +102,7 @@ export const OfflineUnlock = ({ onSuccess }: OfflineUnlockProps) => {
     const validatePasswordResult = validatePassword(pass);
     if (!validatePasswordResult.success) {
       setPasswordError(validatePasswordResult.error || '');
-      sileo.error(alerts.genericError);
+      toast.error(alerts.genericError);
       return;
     }
 
@@ -117,7 +117,7 @@ export const OfflineUnlock = ({ onSuccess }: OfflineUnlockProps) => {
         onSuccess();
       }
     } catch {
-      sileo.error(alerts.decryptError);
+      toast.error(alerts.decryptError);
     } finally {
       setIsLoading(false);
     }
