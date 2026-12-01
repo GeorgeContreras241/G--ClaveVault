@@ -58,6 +58,16 @@ export interface VaultHeaderProps {
   searchTerm: string;
   /** Vuelve al selector de bóvedas (solo modo online). */
   onLock?: () => void;
+  /** Fusiona las entradas importadas de un `.enc` y devuelve si se guardó. */
+  onImportEntries: (entries: PasswordEntry[]) => Promise<boolean>;
+}
+
+export interface ImportVaultDialogProps {
+  fileName: string;
+  busy: boolean;
+  error: string;
+  onCancel: () => void;
+  onConfirm: (password: string) => void;
 }
 
 export interface FormErrors {

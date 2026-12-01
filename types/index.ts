@@ -86,6 +86,7 @@ export type PassStorage = {
   setActiveVault: (vault: VaultSummary | null) => void;
   clearActiveVault: () => void;
   handleExport: ExportResult;
+  decryptVaultFile: (file: File, password: string) => Promise<ImportResult>;
   handleImport: (file: File, password: string) => Promise<ImportResult>;
   handleReset: () => Promise<void>;
   resetSession: () => Promise<void>;

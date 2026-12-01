@@ -22,6 +22,60 @@ function toFileSlug(name: string | null): string {
   return slug || 'clavevault';
 }
 
+/** Descifra un `.enc` sin tocar la sesión activa (salt/derivedKey). */
+async function readVaultFile(
+  file: File,
+  password: string
+): Promise<ImportResult> {
+  try {
+    const vaultData = await loadVault({ file });
+
+    if (!vaultData.state) {
+      return {
+        state: false,
+        message: alerts.importReadError,
+      };
+    }
+
+    const { salt, iv, data } = vaultData;
+
+    if (salt.length !== 16 || iv.length !== 12 || data.length < 16) {
+      return {
+        state: false,
+        message: alerts.importInvalidFormat,
+      };
+    }
+
+    let drvKey: CryptoKey;
+    try {
+      drvKey = await deriveKey(password, salt);
+    } catch {
+      return {
+        state: false,
+        message: alerts.importDeriveError,
+      };
+    }
+
+    const decryptedData = await decrypt(drvKey, { iv, data });
+
+    if (!decryptedData.status) {
+      return { state: false, message: decryptedData.message };
+    }
+
+    return {
+      state: true,
+      decryptedData: decryptedData.data,
+      salt,
+      drcKey: drvKey,
+    };
+  } catch {
+    return {
+      state: false,
+      message: alerts.importProcessError,
+    };
+  }
+}
+
 export const useStoragePass = create<PassStorage>((set, get) => ({
   salt: null,
   derivedKey: null,
@@ -112,56 +166,16 @@ export const useStoragePass = create<PassStorage>((set, get) => ({
     }
   },
 
-  handleImport: async (file: File, password: string): Promise<ImportResult> => {
-    try {
-      const vaultData = await loadVault({ file });
+  decryptVaultFile: (file, password) => readVaultFile(file, password),
 
-      if (!vaultData.state) {
-        return {
-          state: false,
-          message: alerts.importReadError,
-        };
-      }
+  handleImport: async (file, password): Promise<ImportResult> => {
+    const result = await readVaultFile(file, password);
 
-      const { salt, iv, data } = vaultData;
-
-      if (salt.length !== 16 || iv.length !== 12 || data.length < 16) {
-        return {
-          state: false,
-          message: alerts.importInvalidFormat,
-        };
-      }
-
-      let drvKey: CryptoKey;
-      try {
-        drvKey = await deriveKey(password, salt);
-      } catch {
-        return {
-          state: false,
-          message: alerts.importDeriveError,
-        };
-      }
-
-      const decryptedData = await decrypt(drvKey, { iv, data });
-
-      if (!decryptedData.status) {
-        return { state: false, message: decryptedData.message };
-      }
-
-      set({ salt, derivedKey: drvKey });
-
-      return {
-        state: true,
-        decryptedData: decryptedData.data,
-        salt,
-        drcKey: drvKey,
-      };
-    } catch {
-      return {
-        state: false,
-        message: alerts.importProcessError,
-      };
+    if (result.state && result.salt && result.drcKey) {
+      set({ salt: result.salt, derivedKey: result.drcKey });
     }
+
+    return result;
   },
 
   handleReset: async () => {
