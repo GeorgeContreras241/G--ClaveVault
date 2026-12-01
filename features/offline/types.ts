@@ -6,5 +6,5 @@ export interface AuthGuardProps {
 
 /** Confirma el desbloqueo para que el guardia muestre la bóveda. */
 export interface OfflineUnlockProps {
-  onSuccess: (value: boolean) => void;
+  onSuccess: () => void;
 }

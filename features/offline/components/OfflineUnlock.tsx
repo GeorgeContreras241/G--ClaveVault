@@ -1,5 +1,5 @@
 'use client';
-import { useEffect } from 'react';
+import { useState } from 'react';
 import Add from '@/features/offline/components/icons/Add';
 import {
   alerts,
@@ -7,23 +7,19 @@ import {
   validationError,
 } from '@/commons/constants/alerts';
 import { sileo } from 'sileo';
-import { useState } from 'react';
 import { useStoragePass } from '@/commons/storage/useStoragePass';
-import { validateVaultInputs } from '@/features/offline/utils/validateVaultInputs';
 import { Eye } from '@/commons/components/icons/Eye';
 import { EyeClose } from '@/commons/components/icons/EyeClose';
 import { validatePassword } from '@/commons/lib/validation/validatePassword';
 import { StrengthMeter } from '@/commons/components/shared/StrengthMeter';
-import type { OfflineUnlockProps } from '@/features/offline';
+import type { OfflineUnlockProps } from '../types';
 import { generateSalt } from '@/commons/lib/crypto/generateSalt';
 import { deriveKey } from '@/commons/lib/crypto/kdfKey';
-import Link from 'next/link';
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 export const OfflineUnlock = ({ onSuccess }: OfflineUnlockProps) => {
   const handleImport = useStoragePass((state) => state.handleImport);
-  const handleReset = useStoragePass((state) => state.handleReset);
   const setDerivedKey = useStoragePass((state) => state.setDerivedKey);
   const setSalt = useStoragePass((state) => state.setSalt);
   const setDataPasswordInit = useStoragePass(
@@ -37,17 +33,9 @@ export const OfflineUnlock = ({ onSuccess }: OfflineUnlockProps) => {
   const [passwordError, setPasswordError] = useState('');
   const [fileError, setFileError] = useState('');
 
-  useEffect(() => {
-    // Limpia la sesión en memoria al entrar; el modo offline es volátil por
-    // diseño (no hay persistencia local del vault más allá de la salt).
-    void handleReset().catch(() => {
-      // Un fallo de storage no debe romper la UI del desbloqueo.
-    });
-  }, [handleReset]);
-
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPassword(e.target.value);
-    // El error se limpia mientras se escribe; se valida de nuevo al enviar.
+    
     if (passwordError) {
       setPasswordError('');
     }
@@ -72,15 +60,11 @@ export const OfflineUnlock = ({ onSuccess }: OfflineUnlockProps) => {
         setIsLoading(true);
         try {
           const saltGenerated = await generateSalt();
-          localStorage.setItem(
-            'salt',
-            JSON.stringify(Array.from(saltGenerated))
-          );
           const drcKeyResult = await deriveKey(pass, saltGenerated);
           setSalt(saltGenerated);
           setDerivedKey(drcKeyResult);
           setDataPasswordInit([]);
-          onSuccess(true);
+          onSuccess();
           sileo.clear();
         } catch {
           sileo.error(alerts.localVaultError);
@@ -92,12 +76,6 @@ export const OfflineUnlock = ({ onSuccess }: OfflineUnlockProps) => {
   };
 
   const processFileImport = async (selectedFile: File, pass: string) => {
-    const validation = validateVaultInputs(pass);
-    if (validation !== true) {
-      sileo.error(validation);
-      return false;
-    }
-
     const importResult = await handleImport(selectedFile, pass);
 
     if (importResult.state === false) {
@@ -136,7 +114,7 @@ export const OfflineUnlock = ({ onSuccess }: OfflineUnlockProps) => {
       setIsLoading(true);
       const success = await processFileImport(file, pass);
       if (success) {
-        onSuccess(true);
+        onSuccess();
       }
     } catch {
       sileo.error(alerts.decryptError);
@@ -186,14 +164,7 @@ export const OfflineUnlock = ({ onSuccess }: OfflineUnlockProps) => {
   };
 
   return (
-    <div className="w-full flex flex-col items-center justify-center gap-8 py-12 px-3 relative">
-      <Link
-        href="/"
-        className="absolute top-4 left-4 flex h-9 w-9 items-center justify-center rounded-lg hover:bg-surface-hover text-muted-foreground transition-all duration-300"
-        aria-label="Volver al inicio"
-        title="Volver al inicio"
-      >
-      </Link>
+    <div className="w-full flex flex-col items-center justify-center gap-8 py-12 px-3">
       <div className="offline w-full grid place-items-center rounded-3xl p-6 md:p-8">
         <div className="w-full grid place-items-center gap-2">
           <div className="w-full flex gap-3 ">
