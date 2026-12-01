@@ -152,8 +152,6 @@ export const useStoragePass = create<PassStorage>((set, get) => ({
         return { state: false, message: decryptedData.message };
       }
 
-      // Solo se persiste la salt tras validar contraseña y descifrar.
-      localStorage.setItem('salt', JSON.stringify(Array.from(salt)));
       set({ salt, derivedKey: drvKey });
 
       return {
@@ -172,7 +170,6 @@ export const useStoragePass = create<PassStorage>((set, get) => ({
 
   handleReset: async () => {
     // Bloquea la bóveda activa pero conserva la lista para el selector.
-    localStorage.removeItem('salt');
     set({
       isUnlocked: false,
       salt: null,
@@ -186,7 +183,6 @@ export const useStoragePass = create<PassStorage>((set, get) => ({
 
   resetSession: async () => {
     // Cierre de sesión: además de la bóveda, olvida la lista de metadatos.
-    localStorage.removeItem('salt');
     set({
       isUnlocked: false,
       salt: null,
