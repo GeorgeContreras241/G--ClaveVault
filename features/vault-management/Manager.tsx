@@ -164,6 +164,56 @@ export const Manager = ({ onLock }: ManagerProps) => {
     [dataPassword, commitEntries, setDataPasswordInit]
   );
 
+  const handleImportEntries = useCallback(
+    async (entries: PasswordEntry[]): Promise<boolean> => {
+      const entryKey = (entry: PasswordEntry) =>
+        `${entry.title.trim().toLowerCase()}\u0000${entry.username
+          .trim()
+          .toLowerCase()}`;
+
+      const knownKeys = new Set(dataPassword.map(entryKey));
+      const knownIds = new Set(dataPassword.map((entry) => entry.id));
+      const imported: PasswordEntry[] = [];
+
+      for (const entry of entries) {
+        const key = entryKey(entry);
+
+        // Mismo título y usuario: se considera duplicado y se omite.
+        if (knownKeys.has(key)) {
+          continue;
+        }
+        knownKeys.add(key);
+
+        let id = entry.id;
+        if (!id || knownIds.has(id)) {
+          id =
+            typeof crypto !== 'undefined' && crypto.randomUUID
+              ? crypto.randomUUID()
+              : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        }
+        knownIds.add(id);
+        imported.push({ ...entry, id });
+      }
+
+      if (imported.length === 0) {
+        toast.info(alerts.importNoNewEntries);
+        return true;
+      }
+
+      const next = [...dataPassword, ...imported];
+      const saved = await commitEntries(next);
+
+      if (!saved) {
+        return false;
+      }
+
+      setDataPasswordInit(next);
+      toast.success(alerts.importSuccess);
+      return true;
+    },
+    [commitEntries, dataPassword, setDataPasswordInit]
+  );
+
   // Índice normalizado: evita repetir `toLowerCase` de todos los campos en
   // cada tecla. Solo se recalcula cuando cambian las entradas.
   const searchIndex = useMemo(
@@ -204,6 +254,7 @@ export const Manager = ({ onLock }: ManagerProps) => {
           setSearchTerm={setSearchTerm}
           searchTerm={searchTerm}
           onLock={onLock}
+          onImportEntries={handleImportEntries}
         />
         <section className="grid grid-cols-1 xl:grid-cols-[350px_1fr] gap-4 lg:gap-6">
           <section>
