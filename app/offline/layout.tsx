@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { OfflineShell } from '@/features/offline';
+import { Header } from '@/commons/components/layout/Header';
+import { Footer } from '@/commons/components/layout/Footer';
 
 export const metadata: Metadata = {
   title: 'Gestor offline',
@@ -10,10 +11,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function OfflineLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return <OfflineShell>{children}</OfflineShell>;
+export default function OfflineLayout({children}: {children: React.ReactNode}) {
+  return (
+    <div className="flex w-full flex-1 flex-col">
+      <Header className="rounded-none bg-background/85 backdrop-blur-md" />
+      <main className="flex flex-1 flex-col">{children}</main>
+      <Footer />
+    </div>
+  );
 }
