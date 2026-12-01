@@ -321,7 +321,7 @@ export const OfflineUnlock = ({ onSuccess }: OfflineUnlockProps) => {
             <StrengthMeter validation={validatePassword(password)} />
           )}
           <span id="loading-status" className="sr-only" role="status">
-            {isLoading ? 'Procesando…' : ''}
+            {isLoading ? 'Procesando archivo, por favor espere' : ''}
           </span>
           <button
             className="w-full bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg p-3 cursor-pointer flex items-center justify-center gap-2 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-vault-amber/30 shadow-lg text-button font-medium tracking-label"
@@ -354,16 +354,11 @@ export const OfflineUnlock = ({ onSuccess }: OfflineUnlockProps) => {
                 <span>Descifrando...</span>
               </>
             ) : file ? (
-              <span>Decifrar</span>
+              <span>Descifrar</span>
             ) : (
               <span>Iniciar</span>
             )}
           </button>
-          {isLoading && (
-            <span id="loading-status" className="sr-only">
-              Procesando archivo, por favor espere
-            </span>
-          )}
         </form>
       </div>
     </div>
