@@ -5,6 +5,7 @@ import { buildVaultFile } from '@/commons/lib/vault/saveVault';
 import { deriveKey } from '@/commons/lib/crypto/kdfKey';
 import { loadVault } from '@/commons/lib/vault/loadVault';
 import { decrypt } from '@/commons/lib/crypto/decryptData';
+import { validateVaultParts } from '@/commons/lib/validation/validateVaultFile';
 import { toast } from '@/commons/lib/toast';
 import { alerts } from '@/commons/constants/alerts';
 import type { PassStorage, ImportResult } from '@/types';
@@ -39,7 +40,7 @@ async function readVaultFile(
 
     const { salt, iv, data } = vaultData;
 
-    if (salt.length !== 16 || iv.length !== 12 || data.length < 16) {
+    if (validateVaultParts({ salt, iv, data })) {
       return {
         state: false,
         message: alerts.importInvalidFormat,

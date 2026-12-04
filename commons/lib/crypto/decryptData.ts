@@ -1,6 +1,10 @@
 import type { DecryptResult, VaultCipherPayload } from '@/types';
 import type { PasswordEntry } from '@/features/vault-management';
 import { decryptFailed } from '@/commons/constants/alerts';
+import {
+  IV_BYTES,
+  MIN_DATA_BYTES,
+} from '@/commons/lib/validation/validateVaultFile';
 
 /**
  * Normaliza una entrada descifrada. Un `.enc` es un archivo externo: no se
@@ -47,8 +51,8 @@ export const decrypt = async (
       !key ||
       !payload?.iv ||
       !payload?.data ||
-      payload.iv.length !== 12 ||
-      payload.data.length === 0
+      payload.iv.length !== IV_BYTES ||
+      payload.data.length < MIN_DATA_BYTES
     ) {
       return {
         status: false,
