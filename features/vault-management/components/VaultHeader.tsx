@@ -11,6 +11,7 @@ import { ThemeToggle } from '@/commons/components/shared/ThemeToggle';
 import { CATEGORY_BUTTONS } from '@/commons/constants/categoryButtons';
 import { alerts } from '@/commons/constants/alerts';
 import { toast } from '@/commons/lib/toast';
+import { validateVaultFileSize } from '@/commons/lib/validation/validateVaultFile';
 import { VaultHeaderProps } from '@/features/vault-management';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/commons/lib/apiFetch';
@@ -50,6 +51,12 @@ export const VaultHeader = ({
 
     if (!selected.name.toLowerCase().endsWith('.enc')) {
       toast.error(alerts.importFileTypeError);
+      return;
+    }
+
+    const sizeError = validateVaultFileSize(selected.size);
+    if (sizeError) {
+      toast.error({ title: sizeError, duration: 5000 });
       return;
     }
 
