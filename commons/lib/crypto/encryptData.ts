@@ -1,5 +1,6 @@
 import type { EncryptResult } from '@/types';
 import type { PasswordEntry } from '@/features/vault-management';
+import { IV_BYTES } from '@/commons/lib/validation/validateVaultFile';
 
 export const encrypt = async (
   key: CryptoKey,
@@ -14,7 +15,7 @@ export const encrypt = async (
   }
 
   try {
-    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
 
     const encodedData = new TextEncoder().encode(JSON.stringify(data));
 

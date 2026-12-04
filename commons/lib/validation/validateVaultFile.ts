@@ -11,12 +11,16 @@ export type VaultBytes = {
   data: Uint8Array;
 };
 
-/** Devuelve el primer error, o `null` si las tres piezas son válidas. */
-export function validateVaultParts({salt,iv,data}: VaultBytes): string | null {
-  if (salt.length !== SALT_BYTES) {
-    return `El salt debe tener ${SALT_BYTES} bytes`;
-  }
+export type VaultCipherBytes = {
+  iv: ArrayLike<number>;
+  data: ArrayLike<number>;
+};
 
+/** Valida las piezas que consume AES-GCM (sin salt). */
+export function validateCipherPayload({
+  iv,
+  data,
+}: VaultCipherBytes): string | null {
   if (iv.length !== IV_BYTES) {
     return `El IV debe tener ${IV_BYTES} bytes`;
   }
@@ -26,6 +30,18 @@ export function validateVaultParts({salt,iv,data}: VaultBytes): string | null {
   }
 
   return null;
+}
+
+/** Devuelve el primer error, o `null` si las tres piezas son válidas. */
+export function validateVaultParts({
+  salt,
+  ...cipher
+}: VaultBytes): string | null {
+  if (salt.length !== SALT_BYTES) {
+    return `El salt debe tener ${SALT_BYTES} bytes`;
+  }
+
+  return validateCipherPayload(cipher);
 }
 
 /** Devuelve el primer error de tamaño, o `null` si el archivo es aceptable. */

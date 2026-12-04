@@ -1,4 +1,10 @@
+import { SALT_BYTES } from '@/commons/lib/validation/validateVaultFile';
+
 export const deriveKey = async (password: string, salt: Uint8Array) => {
+  if (salt.length !== SALT_BYTES) {
+    throw new Error(`El salt debe tener ${SALT_BYTES} bytes`);
+  }
+
   const enc = new TextEncoder();
   const saltArray = new Uint8Array(salt);
   // NFC evita claves distintas para la misma contraseña según el SO
