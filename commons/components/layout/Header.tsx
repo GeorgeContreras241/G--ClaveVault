@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { cn } from '@/commons/lib/utils';
-import { Arrow } from '../icons/Arrow';
 
 export const Header = ({ className }: { className?: string }) => {
   return (
@@ -11,20 +10,7 @@ export const Header = ({ className }: { className?: string }) => {
       )}
       aria-label="Navegación principal"
     >
-      <div className="w-full max-w-5xl grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4">
-        <Link
-          href="/"
-          className="flex items-center gap-2 justify-self-start text-muted-foreground hover:text-foreground transition-colors duration-300 cursor-pointer"
-          aria-label="Volver al inicio"
-          title="Volver al inicio"
-        >
-          <div className="w-4 h-4 shrink-0 rotate-180">
-            <Arrow />
-          </div>
-          <span className="hidden text-meta font-medium tracking-meta uppercase min-[360px]:block">
-            Volver
-          </span>
-        </Link>
+      <div className="w-full max-w-5xl flex justify-around items-center gap-4">
         <p className="font-display text-heading font-semibold leading-heading tracking-heading text-foreground justify-self-center">
           ClaveVault
         </p>
