@@ -35,9 +35,9 @@ const PasswordCardBase = ({
   const safeUrl = isSafeHttpUrl(password.url) ? password.url : null;
 
   return (
-    <article className="vault-action-card vault-panel rounded-xl overflow-hidden">
+    <article className="vault-action-card vault-panel rounded-xl">
       <div className="flex items-center gap-3 p-3 border-b border-border">
-        <div className="vault-icon-frame w-8 h-8 flex-shrink-0">
+        <div className="vault-icon-frame w-8 h-8 shrink-0">
           {getCategoryIcon(password.category)}
         </div>
         <div className="flex-1 min-w-0">
@@ -64,7 +64,7 @@ const PasswordCardBase = ({
           label={
             password.favorite ? 'Quitar de favoritos' : 'Agregar a favoritos'
           }
-          className="flex-shrink-0 z-10 rounded-md"
+          className="z-10 rounded-md"
           onClick={() => onToggleFavorite(password.id)}
         >
           {password.favorite ? <StarFilled /> : <Star />}
@@ -131,7 +131,7 @@ const PasswordCardBase = ({
             </div>
           </div>
 
-          <div className="flex z-10 items-center gap-1 flex-shrink-0">
+          <div className="flex z-10 items-center gap-1 shrink-0">
             <IconButton
               label="Editar contraseña"
               onClick={() => onEditPassword(password)}
