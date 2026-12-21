@@ -61,7 +61,6 @@ export const VaultHeader = ({
     if (isImporting) {
       return;
     }
-
     setImportFile(null);
     setImportError('');
   };
