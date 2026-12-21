@@ -78,7 +78,7 @@ const PasswordCardBase = ({
               User
             </span>
             <div className="relative flex-1 min-w-0">
-              <span className="type-technical truncate bg-secondary px-2 py-1.5 rounded flex-1 pr-7 flex">
+              <span className="type-technical block truncate rounded bg-secondary px-2 py-1.5 pr-7">
                 {password.username}
               </span>
               <IconButton
@@ -102,7 +102,7 @@ const PasswordCardBase = ({
               Pass
             </span>
             <div className="relative flex-1 min-w-0">
-              <span className="type-technical truncate bg-secondary px-2 py-1.5 rounded flex-1 pr-14 flex">
+              <span className="type-technical block truncate rounded bg-secondary px-2 py-1.5 pr-14">
                 {showPassword ? password.password : '•••••••'}
               </span>
               <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex gap-0.5">

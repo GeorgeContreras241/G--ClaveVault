@@ -256,7 +256,7 @@ export const Manager = ({ onLock }: ManagerProps) => {
           onLock={onLock}
           onImportEntries={handleImportEntries}
         />
-        <section className="grid grid-cols-1 xl:grid-cols-[350px_1fr] gap-4 lg:gap-6">
+        <section className="grid grid-cols-1 xl:grid-cols-[350px_minmax(0,1fr)] gap-4 lg:gap-6">
           <section>
             {editingPassword ? (
               <EditPassword
@@ -270,7 +270,7 @@ export const Manager = ({ onLock }: ManagerProps) => {
             )}
           </section>
 
-          <div className="w-full">
+          <div className="w-full min-w-0">
             <div className="vault-scroll space-y-2 lg:max-h-[calc(100dvh-22rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-2">
               {filteredPasswords.map((password) => (
                 <PasswordCard
