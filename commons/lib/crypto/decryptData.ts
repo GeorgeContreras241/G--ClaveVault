@@ -1,5 +1,4 @@
-import type { DecryptResult, VaultCipherPayload } from '@/types';
-import type { PasswordEntry } from '@/features/vault-management';
+import type { DecryptResult, PasswordEntry, VaultCipherPayload } from '@/types';
 import { decryptFailed } from '@/commons/constants/alerts';
 import { validateCipherPayload } from '@/commons/lib/validation/validateVaultFile';
 import { normalizePasswordEntry } from '@/commons/lib/validation/validatePasswordEntry';

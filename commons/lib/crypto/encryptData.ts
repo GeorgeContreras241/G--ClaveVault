@@ -1,5 +1,4 @@
-import type { EncryptResult } from '@/types';
-import type { PasswordEntry } from '@/features/vault-management';
+import type { EncryptResult, PasswordEntry } from '@/types';
 import { IV_BYTES } from '@/commons/lib/validation/validateVaultFile';
 
 export const encrypt = async (

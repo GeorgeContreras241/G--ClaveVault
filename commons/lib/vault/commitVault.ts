@@ -1,6 +1,6 @@
 import { encrypt } from '@/commons/lib/crypto/encryptData';
 import { updateVault } from '@/commons/lib/vault/vaultsApi';
-import type { PasswordEntry } from '@/features/vault-management';
+import type { PasswordEntry } from '@/types';
 
 export type CommitVaultResult =
   | { ok: true; version: number }

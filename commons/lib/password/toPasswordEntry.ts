@@ -1,5 +1,4 @@
-import type { PasswordFormKeys } from '@/types';
-import type { PasswordEntry } from '@/features/vault-management';
+import type { PasswordEntry, PasswordFormKeys } from '@/types';
 
 export function toPasswordEntry(keys: PasswordFormKeys): PasswordEntry {
   return {

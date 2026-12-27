@@ -1,4 +1,18 @@
-import type { PasswordEntry } from '@/features/vault-management';
+/**
+ * Entrada de una contraseña dentro de la bóveda.
+ *
+ * Vive en `types/` para que las capas compartidas (`commons/`) no dependan
+ * de una funcionalidad concreta. `features/vault-management` la reexporta.
+ */
+export interface PasswordEntry {
+  id: string;
+  title: string;
+  username: string;
+  password: string;
+  favorite: boolean;
+  url: string;
+  category: string;
+}
 
 /** Form state shared by AddPasswords / EditPassword (includes legacy `application` field). */
 export interface PasswordFormKeys {

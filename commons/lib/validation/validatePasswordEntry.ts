@@ -1,4 +1,4 @@
-import type { PasswordEntry } from '@/features/vault-management';
+import type { PasswordEntry } from '@/types';
 
 /**
  * Normaliza una entrada descifrada. Un `.enc` es un archivo externo: no se

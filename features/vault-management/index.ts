@@ -1,20 +1,11 @@
 import type { ReactNode } from 'react';
+import type { PasswordEntry } from '@/types';
 
+export type { PasswordEntry } from '@/types';
 export type {
   IconButtonProps,
   ChevronButtonProps,
 } from './components/ui/IconButton';
-
-/** Entrada de una contraseña dentro de la bóveda. */
-export interface PasswordEntry {
-  id: string;
-  title: string;
-  username: string;
-  password: string;
-  favorite: boolean;
-  url: string;
-  category: string;
-}
 
 /** Estado de visibilidad de las contraseñas: id -> visible. */
 export type ShowPasswords = {

@@ -9,7 +9,7 @@ import { validateVaultParts } from '@/commons/lib/validation/validateVaultFile';
 import { toast } from '@/commons/lib/notifications/toast';
 import { alerts } from '@/commons/constants/alerts';
 import type { PassStorage, ImportResult } from '@/types';
-import type { PasswordEntry } from '@/features/vault-management';
+import type { PasswordEntry } from '@/types';
 
 /** Nombre de archivo seguro y reconocible para la bóveda exportada. */
 function toFileSlug(name: string | null): string {
