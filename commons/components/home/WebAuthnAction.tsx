@@ -1,7 +1,7 @@
 'use client';
 import WebAuthn from '@/commons/components/icons/WebAuthn';
 import Link from 'next/link';
-import { toast } from '@/commons/lib/toast';
+import { toast } from '@/commons/lib/notifications/toast';
 import { alerts } from '@/commons/constants/alerts';
 
 const ONLINE_ENABLED = true;

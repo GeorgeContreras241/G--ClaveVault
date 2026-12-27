@@ -2,7 +2,7 @@
 
 import { Separator as SeparatorPrimitive } from '@base-ui/react/separator';
 
-import { cn } from '@/commons/lib/utils';
+import { cn } from '@/commons/lib/ui/utils';
 
 function Separator({
   className,

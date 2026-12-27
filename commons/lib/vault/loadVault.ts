@@ -1,3 +1,8 @@
+import {
+  parseVaultFile,
+  validateVaultFileSize,
+} from '@/commons/lib/validation/validateVaultFile';
+
 type LoadVaultParams = {
   file: File;
 };
@@ -6,28 +11,27 @@ type LoadVaultResult =
   | { state: true; salt: Uint8Array; iv: Uint8Array; data: Uint8Array }
   | { state: false; error: unknown };
 
-/** salt(16) + iv(12) + tag GCM(16) como mínimo. */
-const MIN_VAULT_FILE_BYTES = 16 + 12 + 16;
-
 export const loadVault = async ({
   file,
 }: LoadVaultParams): Promise<LoadVaultResult> => {
   try {
-    const fileArrayBuffer = await file.arrayBuffer();
-    const fileBuffer = new Uint8Array(fileArrayBuffer);
+    // Se comprueba antes de leer para no cargar archivos enormes en memoria.
+    const sizeError = validateVaultFileSize(file.size);
+    if (sizeError) {
+      return { state: false, error: new Error(sizeError) };
+    }
 
-    if (fileBuffer.length < MIN_VAULT_FILE_BYTES) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const parts = parseVaultFile(bytes);
+
+    if (!parts) {
       return {
         state: false,
-        error: new Error('El archivo es demasiado pequeño para ser una bóveda'),
+        error: new Error('El archivo no es una bóveda válida'),
       };
     }
 
-    const salt = fileBuffer.slice(0, 16);
-    const iv = fileBuffer.slice(16, 28);
-    const data = fileBuffer.slice(28);
-
-    return { state: true, salt, iv, data };
+    return { state: true, ...parts };
   } catch (error) {
     return { state: false, error };
   }

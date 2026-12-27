@@ -1,5 +1,5 @@
 'use client';
-import { toast } from '@/commons/lib/toast';
+import { toast } from '@/commons/lib/notifications/toast';
 import {
   alerts,
   copiedToClipboard,

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { AlertTriangle, ArrowLeft, KeyRound } from 'lucide-react';
-import { toast } from '@/commons/lib/toast';
+import { toast } from '@/commons/lib/notifications/toast';
 import { alerts } from '@/commons/constants/alerts';
 import { Button } from '@/commons/components/ui/button';
 import { Input } from '@/commons/components/ui/input';

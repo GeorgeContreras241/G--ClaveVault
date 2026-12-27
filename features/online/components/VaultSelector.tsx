@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { KeyRound, LogOut, Plus } from 'lucide-react';
-import { toast } from '@/commons/lib/toast';
+import { toast } from '@/commons/lib/notifications/toast';
 import { vaultDeleted } from '@/commons/constants/alerts';
 import { Button } from '@/commons/components/ui/button';
 import { Loading } from '@/commons/components/shared/Loading';

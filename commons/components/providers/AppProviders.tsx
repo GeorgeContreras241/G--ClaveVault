@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { ThemeProvider } from 'next-themes';
-import { TOAST_EVENT } from '@/commons/lib/toast';
+import { TOAST_EVENT } from '@/commons/lib/notifications/toast';
 
 /**
  * El toaster se monta bajo demanda: `sileo` importa `motion/react` y no debe
- * entrar en el bundle inicial. `commons/lib/toast` emite `TOAST_EVENT` al
- * primer aviso y aquí se carga el contenedor. La cola de toasts vive en el
+ * entrar en el bundle inicial. `commons/lib/notifications/toast` emite
+ * `TOAST_EVENT` al primer aviso y aquí se carga el contenedor. La cola vive en el
  * store de `sileo`, así que el aviso que dispara el montaje no se pierde.
  */
 const Toaster = dynamic(

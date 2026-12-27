@@ -7,7 +7,7 @@ import {
   confirmEmptyVault,
   validationError,
 } from '@/commons/constants/alerts';
-import { toast } from '@/commons/lib/toast';
+import { toast } from '@/commons/lib/notifications/toast';
 import { useStoragePass } from '@/commons/storage/useStoragePass';
 import { Eye } from '@/commons/components/icons/Eye';
 import { EyeClose } from '@/commons/components/icons/EyeClose';
@@ -16,8 +16,7 @@ import { StrengthMeter } from '@/commons/components/shared/StrengthMeter';
 import type { OfflineUnlockProps } from '../types';
 import { generateSalt } from '@/commons/lib/crypto/generateSalt';
 import { deriveKey } from '@/commons/lib/crypto/kdfKey';
-
-const MAX_FILE_BYTES = 10 * 1024 * 1024;
+import { MAX_VAULT_FILE_BYTES } from '@/commons/lib/validation/validateVaultFile';
 
 export const OfflineUnlock = ({ onSuccess }: OfflineUnlockProps) => {
   const handleImport = useStoragePass((state) => state.handleImport);
@@ -138,7 +137,7 @@ export const OfflineUnlock = ({ onSuccess }: OfflineUnlockProps) => {
       return false;
     }
 
-    if (selectedFile.size > MAX_FILE_BYTES) {
+    if (selectedFile.size > MAX_VAULT_FILE_BYTES) {
       setFileError('El archivo es demasiado grande (máximo 10MB)');
       setFile(null);
       return false;

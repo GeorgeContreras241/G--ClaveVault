@@ -5,14 +5,14 @@ import {
 } from '@simplewebauthn/browser';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { toast } from '@/commons/lib/toast';
+import { toast } from '@/commons/lib/notifications/toast';
 import { alerts } from '@/commons/constants/alerts';
 import { Button } from '@/commons/components/ui/button';
-import { apiFetch } from '@/commons/lib/apiFetch';
+import { apiFetch } from '@/commons/lib/http/apiFetch';
 import {
   describeWebAuthnError,
   getWebAuthnEnvironmentError,
-} from '@/commons/lib/webauthnEnvironment';
+} from '@/features/auth/lib/webauthnEnvironment';
 import type { WebAuthnRegisterProps } from '@/features/auth';
 
 export const Register = ({ email, validateForm }: WebAuthnRegisterProps) => {

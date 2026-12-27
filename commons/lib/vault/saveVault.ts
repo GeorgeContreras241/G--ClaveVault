@@ -1,9 +1,15 @@
+import {
+  IV_BYTES,
+  SALT_BYTES,
+  validateVaultParts,
+} from '@/commons/lib/validation/validateVaultFile';
+
 export const buildVaultFile = (
   salt: Uint8Array,
   iv: Uint8Array,
   data: Uint8Array
 ): Uint8Array | null => {
-  if (salt.length !== 16 || iv.length !== 12 || data.length === 0) {
+  if (validateVaultParts({ salt, iv, data })) {
     return null;
   }
 
@@ -12,8 +18,8 @@ export const buildVaultFile = (
   );
 
   buffer.set(salt, 0);
-  buffer.set(iv, 16);
-  buffer.set(data, 28);
+  buffer.set(iv, SALT_BYTES);
+  buffer.set(data, SALT_BYTES + IV_BYTES);
 
   return buffer;
 };

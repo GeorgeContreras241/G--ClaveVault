@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { cn } from '@/commons/lib/utils';
+import { cn } from '@/commons/lib/ui/utils';
 
 function Card({
   className,

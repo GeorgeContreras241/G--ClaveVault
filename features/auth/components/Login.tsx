@@ -3,11 +3,11 @@ import { startAuthentication } from '@simplewebauthn/browser';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/commons/components/ui/button';
-import { apiFetch } from '@/commons/lib/apiFetch';
+import { apiFetch } from '@/commons/lib/http/apiFetch';
 import {
   describeWebAuthnError,
   getWebAuthnEnvironmentError,
-} from '@/commons/lib/webauthnEnvironment';
+} from '@/features/auth/lib/webauthnEnvironment';
 import type { WebAuthnLoginProps } from '@/features/auth';
 
 export const Login = ({ email, validateForm }: WebAuthnLoginProps) => {

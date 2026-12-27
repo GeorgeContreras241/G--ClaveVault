@@ -120,6 +120,20 @@ export const alerts = {
   },
   importDeriveError: { title: 'Error al derivar la clave', duration: 5000 },
   importProcessError: { title: 'Error al procesar el archivo', duration: 5000 },
+  importSuccess: {
+    title: 'Contraseñas importadas correctamente.',
+    duration: 2000,
+  },
+  importNoNewEntries: {
+    title: 'No hay contraseñas nuevas',
+    description: 'Todas las entradas ya existen en esta bóveda.',
+    duration: 3000,
+  },
+  importFileTypeError: {
+    title: 'Archivo no válido',
+    description: 'Solo se permiten archivos .enc',
+    duration: 5000,
+  },
 
   // --- Genérico ---
   genericError: {

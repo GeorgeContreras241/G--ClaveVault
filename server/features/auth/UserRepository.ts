@@ -1,4 +1,4 @@
-import { prisma } from '@/commons/lib/db';
+import { prisma } from '@/server/db/db';
 import { User } from './User';
 
 // operaciones db prisma

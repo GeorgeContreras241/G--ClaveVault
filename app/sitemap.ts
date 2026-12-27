@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { getCachedSitemapEntries } from '@/commons/lib/cache/site';
+import { getCachedSitemapEntries } from '@/server/features/cache/site';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return getCachedSitemapEntries();

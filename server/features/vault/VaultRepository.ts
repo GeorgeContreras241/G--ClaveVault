@@ -1,4 +1,4 @@
-import { prisma } from '@/commons/lib/db';
+import { prisma } from '@/server/db/db';
 
 /**
  * Acceso a datos de las bóvedas cifradas.
