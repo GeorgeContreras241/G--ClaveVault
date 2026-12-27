@@ -38,8 +38,7 @@ const eslintConfig = defineConfig([
     'build/**',
     'next-env.d.ts',
     // Generados / no auditables:
-    'lib/generated/**',
-    'commons/lib/generated/**',
+    'server/db/generated/**',
     'node_modules/**',
     '.agents/**',
     'docs/**',

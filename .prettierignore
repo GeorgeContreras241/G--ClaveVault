@@ -4,8 +4,7 @@ node_modules/
 out/
 build/
 coverage/
-lib/generated/
-commons/lib/generated/
+server/db/generated/
 
 # Lockfiles (generados por el gestor de paquetes)
 package-lock.json

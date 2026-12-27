@@ -50,7 +50,7 @@ next-env.d.ts
 /.cursor
 /skills-lock.json
 
-/commons/lib/generated/
+/server/db/generated/
 .neon
 
 # Artefactos de Playwright MCP (si se usa el output-dir por defecto)
