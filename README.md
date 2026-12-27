@@ -1,6 +1,6 @@
 # ClaveVault - Gestor de Contraseñas Seguro
 
-Gestor de contraseñas con encriptación local, autenticación WebAuthn y sincronización segura. Construido con Next.js 16 y enfocado en privacidad zero-knowledge.
+Gestor de contraseñas con cifrado local y autenticación WebAuthn. Construido con Next.js 16 y enfocado en privacidad zero-knowledge.
 
 ## Características
 
@@ -36,45 +36,45 @@ Gestor de contraseñas con encriptación local, autenticación WebAuthn y sincro
 
 ```
 ClaveVault/
-├── app/                    # Next.js App Router (páginas, layouts, rutas API)
-│   ├── (auth)/online/      # Ruta /online (login WebAuthn)
-│   ├── offline/            # Ruta /offline (modo local)
-│   ├── passwords/          # Ruta /passwords (selector de bóvedas y gestor)
-│   └── api/                # Rutas API: auth/ y vaults/
-├── features/               # Módulos de funcionalidad
-│   ├── auth/               # WebAuthn (login, registro)
-│   ├── manager/            # Gestor de contraseñas
-│   ├── offline/            # AuthGuard, OfflineShell, OfflineUnlock
-│   └── online/             # Selector de bóvedas, desbloqueo y PasswordsContent
-├── components/             # Componentes presentacionales
-│   ├── home/               # Acción y fallback de la portada
-│   ├── icons/              # Iconos SVG
-│   ├── layout/             # Header, Footer, SplitLayout
-│   ├── providers/          # AppProviders (Theme + Toaster)
-│   ├── shared/             # Loading, Target, ThemeToggle, VideoBackground
-│   └── ui/                 # shadcn/ui (button, card, input, label, separator)
-├── server/                 # Backend en capas
-│   ├── config/             # Config WebAuthn
-│   ├── http/               # Respuestas, errores y rate limit compartidos
-│   ├── models/             # User, WebAuthnCredential
-│   ├── redis/              # Cliente KV (Upstash en prod, memoria en local)
-│   ├── repositories/       # UserRepository, CredentialRepository
-│   ├── services/           # Auth, Session, Vault, Validation, Challenge, Csrf, RateLimit
-│   └── utils/              # Cookies (jarra) y cripto (tokens, hash, timing-safe)
-├── lib/                    # Utilidades compartidas
-│   ├── crypto/             # encrypt, decrypt, kdfKey, generateSalt
-│   ├── encoding/           # base64 (contrato de la API de bóveda)
-│   ├── http/               # apiFetch (wrapper con cabecera CSRF)
-│   ├── utils/manager/      # copyToClipboard, generatePassword, toPasswordEntry
-│   └── vault/              # saveVault, loadVault, vaultsApi, commitVault
-├── constants/              # Constantes (assets, categorías, avisos, targets)
-├── storage/                # Store Zustand (useStoragePass)
-├── hooks/                  # useMode
-├── types/                  # Tipos compartidos
-├── prisma/                 # Schema y migraciones
-├── proxy.ts                # Middleware: origen, sesión y cookie CSRF
-└── docs/                   # Documentación técnica
+├── app/                         # Next.js App Router: páginas, layouts y API
+│   ├── (auth)/online/           # Página /online
+│   ├── api/                     # Handlers para autenticación y bóvedas
+│   ├── icon.svg                 # Icono del sitio (favicon)
+│   ├── offline/                 # Página /offline
+│   └── passwords/               # Página /passwords
+├── features/                    # Funcionalidades de la interfaz
+│   ├── auth/                    # Pantallas de autenticación
+│   ├── offline/                 # Acceso y desbloqueo local
+│   ├── online/                  # Flujos de bóvedas online
+│   └── vault-management/        # Gestión de contraseñas y bóvedas
+├── commons/                     # Código compartido entre funcionalidades
+│   ├── components/              # UI compartida, layout, providers y SEO
+│   ├── constants/               # Constantes de la aplicación
+│   ├── lib/                     # Helpers de API, cifrado, validación y bóvedas
+│   │   ├── http/                # Cliente fetch del navegador
+│   │   ├── notifications/       # Fachada de notificaciones
+│   │   └── ui/                  # Utilidades para clases CSS
+│   └── storage/                 # Store Zustand para el estado de las bóvedas
+├── server/                      # Lógica y servicios de backend
+│   ├── db/                      # Cliente Prisma y cliente generado
+│   ├── features/                # Auth, cache, challenge, CSRF, rate-limit, session y vault
+│   ├── validation/              # Validación de solicitudes de servidor
+│   ├── shared/                  # Cookies, criptografía e IP
+│   ├── http/                    # Respuestas y manejo de errores HTTP
+│   ├── redis/                   # Cliente Redis
+│   └── config/                  # Configuración de servicios
+├── prisma/                      # Esquema y migraciones de base de datos
+├── public/                      # Recursos estáticos (por ejemplo, video/)
+├── types/                       # Tipos compartidos
+├── docs/                        # Documentación técnica
+└── proxy.ts                     # Protección de origen, sesión y CSRF
 ```
+
+Las páginas de `app/` conectan las rutas con las funcionalidades de `features/`.
+Los handlers de `app/api/` delegan la lógica en `server/`. `commons/` agrupa
+componentes y utilidades reutilizadas por varias funcionalidades. El esquema y
+las migraciones de Prisma están en `prisma/`; el cliente de base de datos vive
+en `server/db/`.
 
 ## Instalación
 
