@@ -148,7 +148,7 @@ El objetivo principal es proporcionar una solución segura, fácil de usar y tra
 - **Constantes**: SCREAMING_SNAKE_CASE (`RP_ID`, `DATABASE_URL`)
 
 ### Base de Datos
-- **Tablas**: snake_case (`webauthn_credentials`, `audit_logs`)
+- **Tablas**: snake_case (`webauthn_credentials`, `vaults`)
 - **Columnas**: snake_case (`credential_id`, `created_at`)
 - **Índices**: prefijo `idx_` (`idx_webauthn_credentials_user_id`)
 
@@ -190,28 +190,31 @@ graph TB
 | `app/layout.tsx` | Layout raíz: fuentes, providers, SEO, modo oscuro |
 | `app/page.tsx` | Página principal de inicio |
 | `app/offline/` | Modo offline: gestor de contraseñas local |
-| `app/online/` | Modo online: autenticación WebAuthn |
+| `app/(auth)/online/` | Modo online: autenticación WebAuthn |
 | `app/passwords/` | Página de contraseñas del usuario (server-rendered) |
-| `app/api/auth/` | Rutas API para autenticación WebAuthn |
+| `app/api/` | Rutas API: autenticación WebAuthn (`auth/`) y bóvedas (`vaults/`) |
 
 ### Backend (Server Layer)
 
 | Componente | Responsabilidad |
 |---|---|
-| `server/features/` | Lógica de negocio agrupada por dominio: `auth/`, `session/`, `challenge/`, `csrf/`, `rate-limit/`, `vault/` |
+| `server/features/` | Lógica de negocio agrupada por dominio: `auth/`, `cache/`, `challenge/`, `csrf/`, `rate-limit/`, `session/`, `vault/` (cada dominio con su `Service` y `Repository`) |
 | `server/validation/` | Validación de entrada: core, auth, vault, lectura segura del body |
 | `server/shared/` | Utilidades compartidas: cookies, crypto, IP |
 | `server/config/` | Configuración: WebAuthn RP config |
+| `server/db/` | Cliente Prisma singleton (`db.ts`) y cliente generado (ignorado por git) |
+| `server/http/` | Respuestas `ok/fail`, manejo unificado de errores y rate limit de autenticación |
+| `server/redis/` | Cliente KV único (Upstash o memoria en local) |
 
 ### Infraestructura
 
 | Componente | Responsabilidad |
 |---|---|
-| `lib/db.ts` | Cliente Prisma singleton con adaptador PostgreSQL |
-| `lib/crypto/` | Utilidades de cifrado: encrypt, decrypt, KDF, salt |
-| `lib/vault/` | Gestión de archivos vault: save, load |
-| `storage/` | Stores de Zustand: passwords, config |
-| `constants/` | Constantes compartidas: assets, categorías, avisos y textos |
+| `server/db/db.ts` | Cliente Prisma singleton con adaptador PostgreSQL |
+| `commons/lib/crypto/` | Utilidades de cifrado: encrypt, decrypt, KDF, salt |
+| `commons/lib/vault/` | Gestión de bóvedas: saveVault, loadVault, commitVault, vaultsApi |
+| `commons/storage/` | Store de Zustand: useStoragePass |
+| `commons/constants/` | Constantes compartidas: assets, categorías, avisos y textos |
 
 ## Flujo de Información
 
@@ -314,6 +317,7 @@ G--ClaveVault/
 │   ├── layout.tsx                    # Layout raiz (fuentes, providers, SEO)
 │   ├── page.tsx                      # Pagina principal de inicio
 │   ├── globals.css                   # Estilos globales y tokens de tema
+│   ├── icon.svg                      # Favicon
 │   ├── not-found.tsx                 # Pagina 404
 │   ├── robots.ts                     # robots.txt
 │   ├── sitemap.ts                    # sitemap.xml
@@ -327,58 +331,61 @@ G--ClaveVault/
 │   │   └── error.tsx
 │   ├── passwords/                    # Ruta /passwords (dashboard)
 │   │   ├── page.tsx
-│   │   └── layout.tsx
-│   └── api/auth/                     # Rutas API
-│       ├── me/route.ts
-│       ├── login/{options,verify,logout}/route.ts
-│       └── register/{options,verify}/route.ts
+│   │   ├── layout.tsx
+│   │   └── error.tsx
+│   └── api/                          # Handlers HTTP (delegan en server/)
+│       ├── auth/me/route.ts
+│       ├── auth/login/{options,verify,logout}/route.ts
+│       ├── auth/register/{options,verify}/route.ts
+│       ├── vaults/route.ts
+│       └── vaults/[id]/route.ts
 ├── features/                         # Modulos de funcionalidad
-│   ├── auth/components/              # WebAuthn, WebAuthnLogin, WebAuthnRegister
-│   ├── manager/                      # Manager + components (AddPassword, EditPassword, HeaderManager, PasswordCard)
-│   ├── offline/                      # AuthGuard, OfflineShell, OfflineUnlock + utils/
-│   └── online/                       # MasterKeyForm, OnlineProvider, PasswordsContent
-├── components/                       # Componentes React presentacionales
-│   ├── home/                         # WebAuthnAction, WebAuthnFallback
-│   ├── icons/                        # 22 iconos SVG
-│   ├── layout/                       # Header, Footer, SplitLayout
-│   ├── providers/                    # AppProviders (Theme + Toaster)
-│   ├── seo/                          # JsonLd
-│   ├── shared/                       # Loading, Target, ThemeToggle, VideoBackground
-│   └── ui/                           # shadcn/ui: button, card, input, label, separator
+│   ├── auth/                         # AuthScreen, Login, Register + lib/webauthnEnvironment
+│   ├── offline/                      # AuthGuard, OfflineUnlock + types
+│   ├── online/                       # OnlineFlow, selector, crear/desbloquear/borrar boveda, PasswordsContent
+│   └── vault-management/             # Manager, PasswordCard, AddPassword, EditPassword, VaultHeader, hooks
+├── commons/                          # Codigo compartido entre funcionalidades
+│   ├── components/
+│   │   ├── home/                     # WebAuthnAction, WebAuthnFallback
+│   │   ├── icons/                    # Iconos SVG
+│   │   ├── layout/                   # Header, Footer, SplitLayout
+│   │   ├── providers/                # AppProviders (Theme + Toaster)
+│   │   ├── seo/                      # JsonLd
+│   │   ├── shared/                   # Loading, ThemeToggle, VideoBackground, StrengthMeter, CapabilityChip
+│   │   └── ui/                       # shadcn/ui: button, card, input, label, separator
+│   ├── constants/                    # assets, capabilities, alerts, vault, csrf, categoryButtons
+│   ├── lib/
+│   │   ├── crypto/                   # encryptData, decryptData, kdfKey, generateSalt
+│   │   ├── encoding/                 # base64
+│   │   ├── http/                     # apiFetch (wrapper fetch con cabecera CSRF)
+│   │   ├── notifications/            # toast (fachada sobre Sileo)
+│   │   ├── password/                 # copyToClipboard, generatePassword, toPasswordEntry
+│   │   ├── ui/                       # cn() para clases Tailwind
+│   │   ├── validation/               # validatePassword, validateVaultFile, validatePasswordEntry, validateUrl
+│   │   └── vault/                    # saveVault, loadVault, commitVault, vaultsApi
+│   └── storage/                      # Store Zustand: useStoragePass
 ├── server/                           # Backend en capas
 │   ├── config/                       # Config WebAuthn (RP config)
-│   ├── http/                         # Helpers de respuestas, errores y rate limit
-│   ├── models/                       # User, WebAuthnCredential
+│   ├── db/                           # Cliente Prisma singleton + cliente generado (ignorado)
+│   ├── features/                     # Dominios: auth, cache, challenge, csrf, rate-limit, session, vault
+│   │   └── <dominio>/                # Service + Repository (+ errores/tipos del dominio)
+│   ├── http/                         # Helpers de respuestas, errores y rate limit de auth
 │   ├── redis/                        # Cliente KV (Upstash / memoria en local)
-│   ├── repositories/                 # UserRepository, CredentialRepository
-│   ├── services/                     # Auth, Session, Vault, Validation, Challenge, Csrf, RateLimit
-│   └── utils/                        # cookies, crypto (tokens, hash, comparacion)
-├── lib/
-│   ├── cache/                        # Cache de Next.js (site, sitemap)
-│   ├── crypto/                       # encrypt, decrypt, kdfKey, generateSalt
-│   ├── encoding/                     # base64 (contrato de la API de vault)
-│   ├── http/                         # apiFetch (wrapper con cabecera CSRF)
-│   ├── utils/manager/                # copyToClipboard, generatePassword, toPasswordEntry
-│   ├── vault/                        # saveVault, loadVault
-│   ├── db.ts                         # Cliente Prisma singleton (adaptador pg)
-│   ├── get-user.ts                   # Usuario de la sesion actual
-│   ├── site.ts                       # Config del sitio (SEO)
-│   └── utils.ts                      # cn() para clases Tailwind
-├── constants/                        # Constantes: assets, navigationButtons, sileoConfig, target
-├── storage/                          # Store Zustand: useStoragePass
-├── hooks/                            # useMode (online | offline)
-├── types/                            # index.ts con los tipos compartidos
+│   ├── shared/                       # cookies, crypto (tokens, hash, comparacion), ip
+│   └── validation/                   # Validacion de solicitudes (core, auth, vault, readJson)
 ├── prisma/                           # schema.prisma + migrations/
-├── public/                           # Estaticos (video/fondo.mp4)
+├── public/                           # Estaticos (video/fondo.mp4, poster)
+├── types/                            # Tipos compartidos (index.ts)
 ├── docs/                             # Documentacion tecnica
 ├── proxy.ts                          # Middleware: origen, sesion y cookie CSRF
 ├── next.config.ts                    # Configuracion Next.js + cabeceras de seguridad
+├── prisma.config.ts                  # Configuracion de Prisma 7
 ├── tsconfig.json                     # Configuracion TypeScript
 ├── postcss.config.mjs                # Configuracion PostCSS
 ├── eslint.config.mjs                 # Configuracion ESLint (flat config)
 ├── .prettierrc / .prettierignore     # Configuracion Prettier
 ├── components.json                   # Configuracion shadcn/ui
-├── package.json                      # Dependencias del proyecto
+├── package.json                      # Dependencias y scripts del proyecto
 ├── package-lock.json                 # Lock file de npm
 ├── vercel.json                       # Configuracion de Vercel
 └── README.md                         # Documentacion del proyecto
@@ -389,39 +396,31 @@ G--ClaveVault/
 ### `app/`
 Capa de presentación y rutas API de Next.js App Router. Contiene todos los layouts, páginas, y endpoint handlers. Sigue el patrón de convenciones de archivos de Next.js.
 
-### `components/`
-Componentes React reutilizables organizados por dominio. Incluye componentes base de shadcn/ui en `ui/`, iconos SVG personalizados en `icons/`, y componentes de negocio en subcarpetas temáticas.
+### `commons/`
+Código compartido entre funcionalidades, sin dependencias de `features/`:
+- **components/**: componentes reutilizables (`home/`, `icons/`, `layout/`, `providers/`, `seo/`, `shared/` y `ui/` con shadcn/ui)
+- **constants/**: rutas de assets, capacidades, avisos, categorías y constantes de CSRF/vault
+- **lib/**: cifrado, codificación base64, `apiFetch` (adjunta la cabecera CSRF), notificaciones, contraseñas, validación de cliente, utilidades de UI y acceso a bóvedas
+- **storage/**: store de Zustand (`useStoragePass`)
 
 ### `features/`
-Módulos de funcionalidad completa. Cada feature contiene sus propios componentes y lógica de negocio. Patrón de agrupación por dominio.
+Módulos de funcionalidad de la interfaz. Cada feature contiene sus propios componentes, tipos y lógica de cliente, agrupados por dominio (`auth/`, `offline/`, `online/`, `vault-management/`).
 
 ### `server/`
 Capa del servidor con arquitectura en capas:
-- **config/**: Configuración de servicios externos
+- **config/**: Configuración de servicios externos (WebAuthn RP)
+- **db/**: Cliente Prisma singleton (`db.ts`); el cliente generado vive en `server/db/generated/prisma` y no se versiona
+- **features/**: Lógica de negocio y acceso a datos por dominio; cada dominio agrupa su `Service`, `Repository` y errores/tipos
 - **http/**: Helpers compartidos por las rutas (respuestas `ok/fail`, manejo unificado de errores, rate limit de autenticación)
-- **models/**: Modelos de dominio con métodos factory
 - **redis/**: Cliente KV único. Con `UPSTASH_REDIS_REST_*` usa Upstash; sin claves en local usa un almacén en memoria
-- **repositories/**: Acceso a datos encapsulado con Prisma
-- **services/**: Lógica de negocio. **Todas las validaciones de entrada pasan por `ValidationService`**, y la protección CSRF por `CsrfService`
-- **utils/**: Cookies (jarra abstracta para rutas y middleware) y primitivas criptográficas (tokens, SHA-256, comparación en tiempo constante)
-
-### `lib/`
-Biblioteca compartida entre cliente y servidor. Incluye utilidades de cifrado, gestores de vault, codificación base64 del contrato de la API, `apiFetch` (wrapper de `fetch` que adjunta la cabecera CSRF) y la configuración del sitio.
-
-### `constants/`
-Constantes de la aplicación: rutas de assets, botones de categoría, avisos de notificación y textos de la portada.
-
-### `hooks/`
-Hooks propios del proyecto. `useMode` devuelve `"online"` u `"offline"` según la ruta actual.
-
-### `storage/`
-Stores de Zustand para estado del lado del cliente. Separación entre datos de contraseñas y configuración.
+- **shared/**: Cookies (jarra abstracta para rutas y middleware) y primitivas criptográficas (tokens, SHA-256, comparación en tiempo constante), además de utilidades de IP
+- **validation/**: Validación de entrada. **Todas las validaciones de entrada pasan por `ValidationService`**, y la protección CSRF por `CsrfService`
 
 ### `types/`
-Definiciones de tipos TypeScript centralizadas para todo el proyecto.
+Definiciones de tipos TypeScript compartidas (`PasswordEntry`, `VaultSummary`, resultados de cifrado, contrato de cookies, etc.). No depende de `features/` ni de `commons/`.
 
 ### `prisma/`
-Esquema de base de datos, configuración y migraciones de Prisma.
+Esquema de base de datos, configuración de Prisma 7 y migraciones.
 
 \newpage
 
@@ -443,8 +442,6 @@ Representa un usuario registrado en el sistema.
 **Relaciones:**
 - Un User tiene muchas WebAuthnCredentials (1:N)
 - Un User tiene muchos Vaults (1:N)
-- Un User tiene muchos AuditLogs (1:N)
-- Un User tiene muchas Sessions (1:N)
 
 ## Entidad: WebAuthnCredential
 
@@ -494,49 +491,12 @@ cada una con su propio nombre, `salt`, IV y master key.
 **Relaciones:**
 - Muchos Vaults pertenecen a un User (N:1)
 
-## Entidad: AuditLog
-
-Registro de auditoría de acciones del usuario.
-
-| Campo | Tipo | Descripción | Restricciones |
-|---|---|---|---|
-| `id` | String | Identificador único | PK, UUID, auto-generado |
-| `userId` | String | ID del usuario | UUID, FK implicita |
-| `action` | String | Acción realizada | VARCHAR(50) |
-| `ipAddress` | String? | Dirección IP del cliente | INET, nullable |
-| `userAgent` | String? | User-Agent del cliente | Text, nullable |
-| `createdAt` | DateTime | Fecha de la acción | Default: now(), Timestamptz |
-
-**Tabla mapeada:** `audit_logs`
-
-**Índices:**
-- `idx_audit_logs_user_id_created_at` en campos `(userId, createdAt DESC)`
-
-**Relaciones:**
-- Muchos AuditLogs pertenecen a un User (N:1)
-
-## Entidad: Session (en desuso)
-
-> **Estado:** las sesiones ya no se almacenan en PostgreSQL. Viven en Redis
+> **Sesiones:** no se almacenan en PostgreSQL. Viven en Redis
 > (`server/features/session/SessionService.ts`): la cookie `session_token` contiene
 > un token aleatorio de 256 bits y en Redis solo se guarda su huella
-> `sha256(token)`, con TTL de 30 minutos renovado en cada petición.
-> El modelo permanece en `schema.prisma` por compatibilidad y puede
-> eliminarse con `prisma migrate dev`.
-
-| Campo | Tipo | Descripción | Restricciones |
-|---|---|---|---|
-| `id` | String | Token de sesión (UUID) | PK, auto-generado |
-| `userId` | String | ID del usuario | FK -> User.id |
-| `expiresAt` | DateTime | Fecha de expiración | Obligatorio |
-
-**Tabla mapeada:** `sessions`
-
-**Índices:**
-- `idx_sessions_user_id` en campo `userId`
-
-**Relaciones:**
-- Muchas Sessions pertenecen a un User (N:1)
+> `sha256(token)`, con TTL de 30 minutos renovado en cada petición. El antiguo
+> modelo `Session` y el modelo `AuditLog` (sin uso) se eliminaron del esquema en
+> la migración `20261226000000_drop_unused_tables`.
 
 ## Entidad: PasswordEntry (Cliente)
 
@@ -562,8 +522,6 @@ Entrada de contraseña en el vault del lado del cliente.
 erDiagram
     users ||--o{ webauthn_credentials : "tiene"
     users ||--o{ vaults : "tiene"
-    users ||--o{ audit_logs : "genera"
-    users ||--o{ sessions : "tiene"
 
     users {
         string id PK "CUID"
@@ -593,21 +551,6 @@ erDiagram
         datetime createdAt "Fecha creación"
         datetime updatedAt "Fecha actualización"
     }
-
-    audit_logs {
-        uuid id PK "UUID"
-        uuid userId FK "Referencia a usuario"
-        string action "Acción realizada"
-        inet ipAddress "IP del cliente"
-        text userAgent "User-Agent"
-        datetime createdAt "Fecha de la acción"
-    }
-
-    sessions {
-        string id PK "Token UUID"
-        string userId FK "Referencia a usuario"
-        datetime expiresAt "Fecha expiración"
-    }
 ```
 
 ## Claves Primarias
@@ -617,8 +560,6 @@ erDiagram
 | `users` | `id` | String | CUID (auto) |
 | `webauthn_credentials` | `id` | String | CUID (auto) |
 | `vaults` | `id` | UUID | UUID (auto) |
-| `audit_logs` | `id` | UUID | UUID (auto) |
-| `sessions` | `id` | String | UUID (del token) |
 
 ## Claves Foráneas
 
@@ -626,7 +567,6 @@ erDiagram
 |---|---|---|---|
 | `webauthn_credentials` | `userId` | `users` | `id` |
 | `vaults` | `userId` | `users` | `id` |
-| `sessions` | `userId` | `users` | `id` |
 
 ## Índices
 
@@ -635,8 +575,6 @@ erDiagram
 | `webauthn_credentials` | `idx_webauthn_credentials_user_id` | `userId` | B-Tree |
 | `vaults` | `vaults_user_id_name_key` | `userId`, `name` | UNIQUE |
 | `vaults` | `vaults_user_id_updated_at_idx` | `userId`, `updatedAt DESC` | B-Tree compuesto |
-| `audit_logs` | `idx_audit_logs_user_id_created_at` | `userId`, `createdAt DESC` | B-Tree compuesto |
-| `sessions` | `idx_sessions_user_id` | `userId` | B-Tree |
 | `users` | `users_email_key` | `email` | UNIQUE |
 | `webauthn_credentials` | `webauthn_credentials_credential_id_key` | `credentialId` | UNIQUE |
 
@@ -649,12 +587,11 @@ erDiagram
 | `vaults` | `vaults_user_id_name_key` | UNIQUE | El nombre de la bóveda es único por usuario |
 | `vaults` | `vaults_user_id_fkey` | FK | userId referencia a users.id |
 | `webauthn_credentials` | `webauthn_credentials_user_id_fkey` | FK | userId referencia a users.id |
-| `sessions` | `sessions_user_id_fkey` | FK | userId referencia a users.id |
 
 ## Estrategias de Migración
 
 ### Migración Inicial
-La migración inicial (`20260619020039_init`) crea las 5 tablas base con todas las restricciones e índices necesarios.
+La migración inicial (`20260619020039_init`) crea las tablas base con todas las restricciones e índices necesarios. La migración `20261026120000_multi_vault` añade el soporte de múltiples bóvedas por usuario y `20261226000000_drop_unused_tables` elimina `audit_logs` y `sessions` (sin uso en la aplicación; las sesiones viven en Redis).
 
 ```sql
 -- Archivo: prisma/migrations/20260619020039_init/migration.sql
@@ -1134,7 +1071,7 @@ sequenceDiagram
 
 **Código de Ejemplo:**
 ```typescript
-// lib/crypto/kdfKey.ts
+// commons/lib/crypto/kdfKey.ts
 export async function deriveKey(
   password: string,
   salt: Uint8Array
@@ -1235,7 +1172,7 @@ sequenceDiagram
     S->>S: Verificar firma con publicKey
     S->>S: Verificar counter incrementado
     S->>DB: Actualizar counter
-    S->>DB: Crear Session (30min TTL)
+    S->>S: Guardar sesión en Redis (30 min TTL)
     S-->>B: Set-Cookie: session_token=...
     B->>S: GET /passwords (con cookie)
 ```
@@ -2195,8 +2132,8 @@ if (!validation.ok) return ValidationService.toResponse(validation);
 ```typescript
 // __tests__/crypto/encryptData.test.ts
 import { describe, it, expect } from 'vitest';
-import { encryptData } from '@/lib/crypto/encryptData';
-import { decryptData } from '@/lib/crypto/decryptData';
+import { encryptData } from '@/commons/lib/crypto/encryptData';
+import { decryptData } from '@/commons/lib/crypto/decryptData';
 
 describe('Cifrado AES-256-GCM', () => {
   it('debería cifrar y descifrar datos correctamente', async () => {
@@ -2725,7 +2662,7 @@ git checkout -b bugfix/descripcion-bug
 
 ### 1. Crear componente
 ```typescript
-// components/mi-modulo/MiComponente.tsx
+// features/mi-modulo/components/MiComponente.tsx
 export function MiComponente({ prop1, prop2 }: MiComponenteProps) {
   return (
     <div>
@@ -2860,7 +2797,7 @@ Los challenges se almacenan en un `Map` en memoria del servidor. Si el servidor 
 ### ¿Cómo agrego un nuevo tipo de categoría?
 1. Agregar el tipo en `types/index.ts`
 2. Actualizar el componente de selección de categoría
-3. Agregar el botón de navegación en `constants/navigationButtons.ts`
+3. Agregar el botón de navegación en `commons/constants/categoryButtons.ts`
 
 ### ¿Cómo agrego un nuevo endpoint API?
 1. Crear archivo en `app/api/<ruta>/route.ts`
@@ -2998,7 +2935,7 @@ stateDiagram-v2
 ### Ejemplo: Generador de Contraseñas
 
 ```typescript
-// lib/utils/manager/generatePassword.ts
+// commons/lib/password/generatePassword.ts
 interface PasswordConfig {
   length: number;
   uppercase: boolean;
@@ -3038,7 +2975,7 @@ export function generatePassword(config: PasswordConfig): string {
 ### Ejemplo: Cifrado de Datos
 
 ```typescript
-// lib/crypto/encryptData.ts
+// commons/lib/crypto/encryptData.ts
 export async function encryptData(
   data: string,
   key: CryptoKey
@@ -3059,7 +2996,7 @@ export async function encryptData(
 ### Ejemplo: Descifrado de Datos
 
 ```typescript
-// lib/crypto/decryptData.ts
+// commons/lib/crypto/decryptData.ts
 export async function decryptData(
   ciphertext: ArrayBuffer,
   key: CryptoKey,
