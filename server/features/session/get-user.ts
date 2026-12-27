@@ -1,4 +1,4 @@
-import { prisma } from '@/commons/lib/db';
+import { prisma } from '@/server/db/db';
 import { SessionService } from '@/server/features/session/SessionService';
 
 export async function getUser() {

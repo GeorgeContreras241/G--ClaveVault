@@ -1,4 +1,4 @@
-import { Prisma } from '@/commons/lib/generated/prisma/client';
+import { Prisma } from '@/server/db/generated/prisma/client';
 import { MAX_VAULTS_PER_USER } from '@/commons/constants/vault';
 import { VaultRepository } from './VaultRepository';
 import { VaultError } from './VaultError';

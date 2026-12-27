@@ -6,7 +6,7 @@ import {
 } from 'next/font/google';
 import { WebApplicationJsonLd } from '@/commons/components/seo/JsonLd';
 import { SplitLayout } from '@/commons/components/layout/SplitLayout';
-import { siteConfig } from '@/commons/lib/site';
+import { siteConfig } from '@/server/features/cache/site';
 import './globals.css';
 import { cn } from '@/commons/lib/utils';
 

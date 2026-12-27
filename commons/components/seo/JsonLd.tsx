@@ -1,4 +1,4 @@
-import { getCachedSiteConfig } from '@/commons/lib/cache/site';
+import { getCachedSiteConfig } from '@/server/features/cache/site';
 
 type JsonLdProps = {
   data: Record<string, unknown>;
