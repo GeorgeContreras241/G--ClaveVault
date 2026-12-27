@@ -17,7 +17,6 @@ Gestor de contraseñas con encriptación local, autenticación WebAuthn y sincro
 
 ### Fase 2 - Próximamente
 - **Multi-dispositivo**: Sincronización segura entre dispositivos
-- **Extensiones**: Browser extensions para autocompletado
 
 ## Tecnología
 
@@ -27,7 +26,7 @@ Gestor de contraseñas con encriptación local, autenticación WebAuthn y sincro
 | UI | React 19, Tailwind CSS v4, shadcn/ui |
 | Estado | Zustand |
 | Base de datos | Prisma + PostgreSQL |
-| Sesiones y retos | Upstash Redis (almacén en memoria en local) |
+| Sesiones y retos | Upstash Redis |
 | Auth | WebAuthn + cookies `httpOnly` |
 | Criptografía | Web Crypto API (PBKDF2, AES-GCM) |
 | Notificaciones | Sileo |
@@ -170,7 +169,6 @@ npm run format:check   # Verificar formato
 - [x] Protección CSRF
 - [x] Sesiones y retos en Redis
 - [ ] Sincronización multi-dispositivo
-- [ ] Browser extensions
 
 ---
 
