@@ -1,4 +1,4 @@
-import { apiFetch } from '@/commons/lib/apiFetch';
+import { apiFetch } from '@/commons/lib/http/apiFetch';
 import { bytesToBase64 } from '@/commons/lib/encoding/base64';
 import type { VaultSummary } from '@/types';
 

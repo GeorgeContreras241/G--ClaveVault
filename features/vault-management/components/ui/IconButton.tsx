@@ -2,7 +2,7 @@
 import type { ButtonHTMLAttributes } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 
-import { cn } from '@/commons/lib/utils';
+import { cn } from '@/commons/lib/ui/utils';
 
 const iconButtonVariants = cva(
   'inline-flex shrink-0 cursor-pointer items-center justify-center rounded transition-colors outline-none focus-visible:ring-2 focus-visible:ring-vault-amber/40 disabled:pointer-events-none disabled:opacity-50',

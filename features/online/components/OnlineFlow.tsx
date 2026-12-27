@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiFetch } from '@/commons/lib/apiFetch';
+import { apiFetch } from '@/commons/lib/http/apiFetch';
 import { useStoragePass } from '@/commons/storage/useStoragePass';
 import { Manager } from '@/features/vault-management/Manager';
 import { useAutoLock } from '@/features/vault-management/hooks/useAutoLock';

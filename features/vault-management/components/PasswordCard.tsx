@@ -1,6 +1,6 @@
 'use client';
 import { memo } from 'react';
-import { toast } from '@/commons/lib/toast';
+import { toast } from '@/commons/lib/notifications/toast';
 import { alerts, copiedToClipboard } from '@/commons/constants/alerts';
 import { Copy } from '@/features/vault-management/components/icons/Copy';
 import { Eye } from '@/commons/components/icons/Eye';

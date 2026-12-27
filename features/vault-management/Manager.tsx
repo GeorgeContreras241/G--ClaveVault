@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
-import { toast } from '@/commons/lib/toast';
+import { toast } from '@/commons/lib/notifications/toast';
 import {
   alerts,
   confirmDeletePassword,

@@ -6,7 +6,7 @@ import {
   confirmEmptyVault,
   validationError,
 } from '@/commons/constants/alerts';
-import { toast } from '@/commons/lib/toast';
+import { toast } from '@/commons/lib/notifications/toast';
 import { useStoragePass } from '@/commons/storage/useStoragePass';
 import { Eye } from '@/commons/components/icons/Eye';
 import { EyeClose } from '@/commons/components/icons/EyeClose';

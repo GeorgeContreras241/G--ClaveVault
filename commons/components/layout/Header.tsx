@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { cn } from '@/commons/lib/utils';
+import { cn } from '@/commons/lib/ui/utils';
 
 export const Header = ({ className }: { className?: string }) => {
   return (

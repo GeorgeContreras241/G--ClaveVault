@@ -10,11 +10,11 @@ import { useStoragePass } from '@/commons/storage/useStoragePass';
 import { ThemeToggle } from '@/commons/components/shared/ThemeToggle';
 import { CATEGORY_BUTTONS } from '@/commons/constants/categoryButtons';
 import { alerts } from '@/commons/constants/alerts';
-import { toast } from '@/commons/lib/toast';
+import { toast } from '@/commons/lib/notifications/toast';
 import { validateVaultFileSize } from '@/commons/lib/validation/validateVaultFile';
 import { VaultHeaderProps } from '@/features/vault-management';
 import { useRouter } from 'next/navigation';
-import { apiFetch } from '@/commons/lib/apiFetch';
+import { apiFetch } from '@/commons/lib/http/apiFetch';
 import { useMode } from '@/features/vault-management/hooks/useMode';
 
 export const VaultHeader = ({

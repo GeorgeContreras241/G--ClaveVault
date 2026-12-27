@@ -6,7 +6,7 @@ import { deriveKey } from '@/commons/lib/crypto/kdfKey';
 import { loadVault } from '@/commons/lib/vault/loadVault';
 import { decrypt } from '@/commons/lib/crypto/decryptData';
 import { validateVaultParts } from '@/commons/lib/validation/validateVaultFile';
-import { toast } from '@/commons/lib/toast';
+import { toast } from '@/commons/lib/notifications/toast';
 import { alerts } from '@/commons/constants/alerts';
 import type { PassStorage, ImportResult } from '@/types';
 import type { PasswordEntry } from '@/features/vault-management';
