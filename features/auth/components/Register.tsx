@@ -12,7 +12,7 @@ import { apiFetch } from '@/commons/lib/http/apiFetch';
 import {
   describeWebAuthnError,
   getWebAuthnEnvironmentError,
-} from '@/commons/lib/webauthnEnvironment';
+} from '@/features/auth/lib/webauthnEnvironment';
 import type { WebAuthnRegisterProps } from '@/features/auth';
 
 export const Register = ({ email, validateForm }: WebAuthnRegisterProps) => {

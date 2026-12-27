@@ -7,7 +7,7 @@ import { apiFetch } from '@/commons/lib/http/apiFetch';
 import {
   describeWebAuthnError,
   getWebAuthnEnvironmentError,
-} from '@/commons/lib/webauthnEnvironment';
+} from '@/features/auth/lib/webauthnEnvironment';
 import type { WebAuthnLoginProps } from '@/features/auth';
 
 export const Login = ({ email, validateForm }: WebAuthnLoginProps) => {
