@@ -1,5 +1,5 @@
 'use client';
-import type { TipListProps } from '@/features/online';
+import type { TipListProps } from '../types';
 
 export function TipList({ items }: TipListProps) {
   return (

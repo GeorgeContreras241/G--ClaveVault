@@ -5,7 +5,7 @@ import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/commons/components/ui/button';
 import { Input } from '@/commons/components/ui/input';
 import { Label } from '@/commons/components/ui/label';
-import type { DeleteVaultDialogProps } from '@/features/online';
+import type { DeleteVaultDialogProps } from '../types';
 
 export function DeleteVaultDialog({
   vault,

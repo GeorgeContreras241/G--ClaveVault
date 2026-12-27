@@ -2,7 +2,7 @@
 
 import { KeyRound, Trash2 } from 'lucide-react';
 import { Button } from '@/commons/components/ui/button';
-import type { VaultCardProps } from '@/features/online';
+import type { VaultCardProps } from '../types';
 
 /** Fecha ISO -> fecha local del usuario (dd/mm/aaaa). */
 function formatDate(value: string): string {

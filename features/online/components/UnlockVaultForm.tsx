@@ -13,7 +13,7 @@ import { deriveKey } from '@/commons/lib/crypto/kdfKey';
 import { decrypt } from '@/commons/lib/crypto/decryptData';
 import { getVault } from '@/commons/lib/vault/vaultsApi';
 import { VaultPanel } from './VaultPanel';
-import type { UnlockVaultFormProps } from '@/features/online';
+import type { UnlockVaultFormProps } from '../types';
 
 export function UnlockVaultForm({
   vault,

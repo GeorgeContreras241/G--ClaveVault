@@ -1,5 +1,5 @@
 'use client';
-import type { FeatureCardProps } from '@/features/online';
+import type { FeatureCardProps } from '../types';
 
 export function FeatureCard({ icon, title, description }: FeatureCardProps) {
   return (

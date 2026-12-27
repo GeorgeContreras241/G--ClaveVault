@@ -11,7 +11,7 @@ import { deleteVault, listVaults } from '@/commons/lib/vault/vaultsApi';
 import { MAX_VAULTS_PER_USER } from '@/commons/constants/vault';
 import { VaultCard } from './VaultCard';
 import { DeleteVaultDialog } from './DeleteVaultDialog';
-import type { VaultSelectorProps } from '@/features/online';
+import type { VaultSelectorProps } from '../types';
 import type { VaultSummary } from '@/types';
 
 export function VaultSelector({

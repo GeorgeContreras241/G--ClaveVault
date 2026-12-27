@@ -1,5 +1,5 @@
 'use client';
-import type { VaultPanelProps } from '@/features/online';
+import type { VaultPanelProps } from '../types';
 
 export function VaultPanel({ children, className }: VaultPanelProps) {
   return (

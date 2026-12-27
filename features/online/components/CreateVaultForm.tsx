@@ -15,7 +15,7 @@ import { deriveKey } from '@/commons/lib/crypto/kdfKey';
 import { encrypt } from '@/commons/lib/crypto/encryptData';
 import { createVault } from '@/commons/lib/vault/vaultsApi';
 import { VaultPanel } from './VaultPanel';
-import type { CreateVaultFormProps } from '@/features/online';
+import type { CreateVaultFormProps } from '../types';
 
 const MAX_NAME_LENGTH = 80;
 
