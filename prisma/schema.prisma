@@ -21,8 +21,6 @@ model User {
 
   credentials WebAuthnCredential[]
   vaults      Vault[]
-  auditLogs   AuditLog[]
-  sessions    Session[]
 
   @@map("users")
 }
@@ -65,35 +63,3 @@ model Vault {
   @@map("vaults")
 }
 
-// Model audit log
-model AuditLog {
-  id        String   @id @default(uuid()) @db.Uuid
-  userId    String   @map("user_id")
-  action    String   @db.VarChar(50)
-  ipAddress String?  @map("ip_address") @db.Inet
-  userAgent String?  @map("user_agent") @db.Text
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId, createdAt(sort: Desc)])
-  @@map("audit_logs")
-}
-
-// Model session for access control
-/**
- * Tabla de sesiones. **Ya no se usa**: las sesiones viven en Redis con un
- * token de 256 bits del que solo se persiste su hash SHA-256 (ver
- * `server/services/SessionService.ts`). Puede eliminarse con
- * `prisma migrate dev` en una siguiente pasada.
- */
-model Session {
-  id        String   @id
-  userId    String
-  expiresAt DateTime
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@map("sessions")
-}
