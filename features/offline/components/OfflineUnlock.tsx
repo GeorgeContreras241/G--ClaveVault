@@ -1,4 +1,5 @@
 'use client';
+
 import { useState } from 'react';
 import Add from '@/features/offline/components/icons/Add';
 import {
@@ -35,7 +36,7 @@ export const OfflineUnlock = ({ onSuccess }: OfflineUnlockProps) => {
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPassword(e.target.value);
-    
+
     if (passwordError) {
       setPasswordError('');
     }

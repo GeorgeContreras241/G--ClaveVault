@@ -11,7 +11,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function OfflineLayout({children}: {children: React.ReactNode}) {
+export default function OfflineLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex w-full flex-1 flex-col">
       <Header className="rounded-none bg-background/85 backdrop-blur-md" />
