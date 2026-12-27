@@ -137,6 +137,7 @@ npm run build          # Build producción
 npm run start          # Servidor producción
 npm run lint           # ESLint
 npm run lint:fix       # ESLint con auto-corrección
+npm test               # Tests unitarios (Vitest)
 npm run format         # Formatear con Prettier
 npm run format:check   # Verificar formato
 ```
